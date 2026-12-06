@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acerte o Número — Scartech Games</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1115; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; min-height: 100vh; padding: 20px; }
+  .wrap { max-width: 480px; margin: 0 auto; text-align: center; }
+  .back { display: inline-block; color: #f28c28; text-decoration: none; font-weight: 700; margin-bottom: 16px; }
+  h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  p.sub { color: #9aa0a6; margin-bottom: 16px; }
+  .pill { display: inline-block; background: #1a1d24; border: 1px solid #2a2e38; border-radius: 999px; padding: 8px 16px; font-weight: 700; margin-bottom: 18px; }
+  .pill b { color: #f28c28; }
+  .card { background: #1a1d24; border: 1px solid #2a2e38; border-radius: 16px; padding: 28px 20px; }
+  .card .big-q { font-size: 3.5rem; }
+  .card p { color: #9aa0a6; margin-top: 8px; line-height: 1.5; }
+  .row { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+  input[type="number"] { width: 130px; background: #23262f; color: #f2f2f2; border: 2px solid #2a2e38; border-radius: 12px; padding: 12px 14px; font-size: 1.2rem; text-align: center; outline: none; }
+  input[type="number"]:focus { border-color: #f28c28; }
+  button { background: #f28c28; color: #111; font-weight: 700; border: none; padding: 12px 24px; border-radius: 999px; font-size: 1rem; cursor: pointer; }
+  button:hover { filter: brightness(1.1); }
+  button.ghost { background: #23262f; color: #f2f2f2; border: 2px solid #2a2e38; margin-top: 14px; }
+  #hint { margin-top: 18px; font-size: 1.25rem; font-weight: 700; min-height: 1.6em; }
+  #history { margin-top: 10px; color: #9aa0a6; font-size: .95rem; min-height: 1.4em; }
+  footer { text-align: center; color: #6b7280; padding: 28px 0 8px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Voltar</a>
+  <h1>🔢 Acerte o Número</h1>
+  <p class="sub">Pensei em um número de 1 a 100. Consegue adivinhar?</p>
+  <span class="pill">Tentativas: <b id="tries">0</b> &nbsp;•&nbsp; Recorde: <b id="best">—</b></span>
+  <div class="card">
+    <div class="big-q">🤔</div>
+    <p>Digite um número entre 1 e 100 e toque em Tentar.</p>
+    <form id="form" class="row">
+      <input type="number" id="guess" min="1" max="100" required placeholder="1–100" inputmode="numeric">
+      <button type="submit">Tentar</button>
+    </form>
+    <div id="hint"></div>
+    <div id="history"></div>
+    <button class="ghost" id="restart" type="button">🔄 Novo número</button>
+  </div>
+  <footer>Scartech Games</footer>
+</div>
+<script>
+(function () {
+  var form = document.getElementById('form');
+  var input = document.getElementById('guess');
+  var hintEl = document.getElementById('hint');
+  var historyEl = document.getElementById('history');
+  var triesEl = document.getElementById('tries');
+  var bestEl = document.getElementById('best');
+  var secret, tries, done, guesses = [];
+  var best = null;
+  try { best = parseInt(localStorage.getItem('scartech-numero-best') || '', 10); if (isNaN(best)) best = null; } catch (e) { best = null; }
+  if (best !== null) bestEl.textContent = best + ' tentativas';
+
+  function newGame() {
+    secret = Math.floor(Math.random() * 100) + 1;
+    tries = 0; done = false; guesses = [];
+    triesEl.textContent = '0';
+    hintEl.textContent = '';
+    historyEl.textContent = '';
+    input.value = '';
+    input.disabled = false;
+    input.focus();
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (done) return;
+    var n = parseInt(input.value, 10);
+    if (isNaN(n) || n < 1 || n > 100) {
+      hintEl.textContent = '⚠️ Digite um número entre 1 e 100.';
+      hintEl.style.color = '#e53935';
+      return;
+    }
+    tries++;
+    triesEl.textContent = tries;
+    guesses.push(n);
+    historyEl.textContent = 'Seus palpites: ' + guesses.join(', ');
+    if (n === secret) {
+      done = true;
+      input.disabled = true;
+      hintEl.textContent = '🎉 Acertou! O número era ' + secret + ' — em ' + tries + ' tentativa(s)!';
+      hintEl.style.color = '#4caf50';
+      if (best === null || tries < best) {
+        best = tries;
+        bestEl.textContent = best + ' tentativas';
+        try { localStorage.setItem('scartech-numero-best', String(best)); } catch (err) {}
+        hintEl.textContent += ' 🏆 Novo recorde!';
+      }
+    } else if (n < secret) {
+      hintEl.textContent = '⬆️ Maior! Tente um número maior que ' + n + '.';
+      hintEl.style.color = '#f28c28';
+    } else {
+      hintEl.textContent = '⬇️ Menor! Tente um número menor que ' + n + '.';
+      hintEl.style.color = '#f28c28';
+    }
+    input.value = '';
+    input.focus();
+  });
+
+  document.getElementById('restart').addEventListener('click', newGame);
+  newGame();
+})();
+</script>
+</body>
+</html>

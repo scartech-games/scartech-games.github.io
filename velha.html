@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo da Velha — Scartech Games</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1115; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; min-height: 100vh; padding: 20px; }
+  .wrap { max-width: 480px; margin: 0 auto; text-align: center; }
+  .back { display: inline-block; color: #f28c28; text-decoration: none; font-weight: 700; margin-bottom: 16px; }
+  h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  p.sub { color: #9aa0a6; margin-bottom: 16px; }
+  .stats { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .pill { background: #1a1d24; border: 1px solid #2a2e38; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+  .pill b { color: #f28c28; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 0 auto; }
+  .cell { aspect-ratio: 1; background: #1a1d24; border: 2px solid #2a2e38; border-radius: 12px; font-size: 3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+  .cell:hover:not(.taken) { border-color: #f28c28; }
+  .cell.x { color: #f28c28; }
+  .cell.o { color: #4caf50; }
+  .cell.taken { cursor: default; }
+  .cell.win { background: #1e4620; border-color: #4caf50; }
+  #msg { margin-top: 18px; font-size: 1.15rem; font-weight: 700; min-height: 1.5em; }
+  button.big { margin-top: 16px; background: #f28c28; color: #111; font-weight: 700; border: none; padding: 12px 28px; border-radius: 999px; font-size: 1rem; cursor: pointer; }
+  button.big:hover { filter: brightness(1.1); }
+  footer { text-align: center; color: #6b7280; padding: 28px 0 8px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Voltar</a>
+  <h1>❌ Jogo da Velha</h1>
+  <p class="sub">Você é o <b style="color:#f28c28">X</b>. O computador é o <b style="color:#4caf50">O</b>.</p>
+  <div class="stats">
+    <span class="pill">Você: <b id="wins">0</b></span>
+    <span class="pill">Empates: <b id="draws">0</b></span>
+    <span class="pill">Computador: <b id="losses">0</b></span>
+  </div>
+  <div class="board" id="board"></div>
+  <div id="msg">Sua vez! Toque em uma casa.</div>
+  <button class="big" id="restart">🔄 Novo jogo</button>
+  <footer>Scartech Games</footer>
+</div>
+<script>
+(function () {
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var winsEl = document.getElementById('wins');
+  var drawsEl = document.getElementById('draws');
+  var lossesEl = document.getElementById('losses');
+  var WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var cells = [], board = [], gameOver = false;
+  var score = { w: 0, d: 0, l: 0 };
+
+  function build() {
+    board = ['', '', '', '', '', '', '', '', ''];
+    gameOver = false;
+    msgEl.textContent = 'Sua vez! Toque em uma casa.';
+    boardEl.innerHTML = '';
+    cells = [];
+    for (var i = 0; i < 9; i++) {
+      (function (i) {
+        var el = document.createElement('div');
+        el.className = 'cell';
+        el.addEventListener('click', function () { playerMove(i); });
+        boardEl.appendChild(el);
+        cells.push(el);
+      })(i);
+    }
+  }
+
+  function winner(b) {
+    for (var i = 0; i < WINS.length; i++) {
+      var w = WINS[i];
+      if (b[w[0]] && b[w[0]] === b[w[1]] && b[w[1]] === b[w[2]]) return { who: b[w[0]], line: w };
+    }
+    return null;
+  }
+
+  function full(b) { return b.every(function (c) { return c !== ''; }); }
+
+  function mark(i, who) {
+    board[i] = who;
+    cells[i].textContent = who;
+    cells[i].classList.add('taken', who.toLowerCase());
+  }
+
+  function highlight(line) {
+    line.forEach(function (i) { cells[i].classList.add('win'); });
+  }
+
+  function end(who, line) {
+    gameOver = true;
+    if (line) highlight(line);
+    if (who === 'X') {
+      score.w++; winsEl.textContent = score.w;
+      msgEl.textContent = '🎉 Você venceu! Parabéns!';
+    } else if (who === 'O') {
+      score.l++; lossesEl.textContent = score.l;
+      msgEl.textContent = '💻 O computador venceu. Tente de novo!';
+    } else {
+      score.d++; drawsEl.textContent = score.d;
+      msgEl.textContent = '🤝 Empate! Ninguém venceu desta vez.';
+    }
+  }
+
+  function playerMove(i) {
+    if (gameOver || board[i] !== '') return;
+    mark(i, 'X');
+    var w = winner(board);
+    if (w) return end(w.who, w.line);
+    if (full(board)) return end(null, null);
+    msgEl.textContent = 'Vez do computador...';
+    setTimeout(computerMove, 450);
+  }
+
+  function computerMove() {
+    if (gameOver) return;
+    var empty = [];
+    board.forEach(function (c, i) { if (c === '') empty.push(i); });
+    // 1) tenta vencer
+    var move = findWinning('O');
+    // 2) bloqueia o jogador
+    if (move === -1) move = findWinning('X');
+    // 3) centro, senão aleatório
+    if (move === -1) {
+      if (board[4] === '') move = 4;
+      else move = empty[Math.floor(Math.random() * empty.length)];
+    }
+    mark(move, 'O');
+    var w = winner(board);
+    if (w) return end(w.who, w.line);
+    if (full(board)) return end(null, null);
+    msgEl.textContent = 'Sua vez! Toque em uma casa.';
+  }
+
+  function findWinning(who) {
+    for (var i = 0; i < 9; i++) {
+      if (board[i] !== '') continue;
+      board[i] = who;
+      var w = winner(board);
+      board[i] = '';
+      if (w) return i;
+    }
+    return -1;
+  }
+
+  document.getElementById('restart').addEventListener('click', build);
+  build();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scartech Games — Jogos grátis no navegador</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1115; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; min-height: 100vh; }
+  header { text-align: center; padding: 48px 20px 24px; }
+  .logo { font-size: 3rem; font-weight: 800; letter-spacing: -1px; }
+  .logo span { color: #f28c28; }
+  .tagline { color: #9aa0a6; font-size: 1.1rem; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 1000px; margin: 24px auto 0; padding: 0 20px 40px; }
+  .card { background: #1a1d24; border: 1px solid #2a2e38; border-radius: 16px; padding: 28px 24px; text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease; display: block; }
+  .card:hover { transform: translateY(-4px); border-color: #f28c28; }
+  .card .icon { font-size: 3rem; line-height: 1; }
+  .card h2 { margin: 14px 0 8px; font-size: 1.35rem; }
+  .card p { color: #9aa0a6; line-height: 1.5; font-size: .98rem; }
+  .card .play { display: inline-block; margin-top: 16px; background: #f28c28; color: #111; font-weight: 700; padding: 10px 20px; border-radius: 999px; font-size: .95rem; }
+  footer { text-align: center; color: #6b7280; padding: 24px 16px 32px; font-size: .9rem; border-top: 1px solid #1f232b; }
+  footer b { color: #f28c28; }
+  @media (max-width: 480px) { .logo { font-size: 2.2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎮 Scartech <span>Games</span></div>
+  <p class="tagline">Jogos grátis, direto no navegador. Sem baixar nada, sem login.</p>
+</header>
+<main class="grid">
+  <a class="card" href="memoria.html">
+    <div class="icon">🧠</div>
+    <h2>Jogo da Memória</h2>
+    <p>Encontre os pares de ícones de tecnologia no menor tempo e com o menor número de jogadas.</p>
+    <span class="play">Jogar ▶</span>
+  </a>
+  <a class="card" href="cobrinha.html">
+    <div class="icon">🐍</div>
+    <h2>Cobrinha</h2>
+    <p>O clássico jogo da cobrinha: coma, cresça e não bata na parede nem em você mesmo. A velocidade aumenta!</p>
+    <span class="play">Jogar ▶</span>
+  </a>
+  <a class="card" href="quiz.html">
+    <div class="icon">💡</div>
+    <h2>Quiz de Tecnologia</h2>
+    <p>10 perguntas sobre computadores, internet e hardware. Quantas você acerta?</p>
+    <span class="play">Jogar ▶</span>
+  </a>
+  <a class="card" href="velha.html">
+    <div class="icon">❌</div>
+    <h2>Jogo da Velha</h2>
+    <p>Desafie o computador no clássico jogo da velha. Placar de vitórias, empates e derrotas.</p>
+    <span class="play">Jogar ▶</span>
+  </a>
+  <a class="card" href="numero.html">
+    <div class="icon">🔢</div>
+    <h2>Acerte o Número</h2>
+    <p>Adivinhe o número secreto de 1 a 100. O jogo dá dicas de maior ou menor a cada tentativa.</p>
+    <span class="play">Jogar ▶</span>
+  </a>
+</main>
+<footer><b>Scartech Games</b> — Feito com 💻 em Mairiporã, SP</footer>
+</body>
+</html>

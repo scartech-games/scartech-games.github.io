@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Tecnologia — Scartech Games</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1115; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; min-height: 100vh; padding: 20px; }
+  .wrap { max-width: 600px; margin: 0 auto; text-align: center; }
+  .back { display: inline-block; color: #f28c28; text-decoration: none; font-weight: 700; margin-bottom: 16px; }
+  h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  p.sub { color: #9aa0a6; margin-bottom: 16px; }
+  .pill { display: inline-block; background: #1a1d24; border: 1px solid #2a2e38; border-radius: 999px; padding: 8px 16px; font-weight: 700; margin-bottom: 18px; }
+  .pill b { color: #f28c28; }
+  .progress { height: 8px; background: #1a1d24; border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+  .progress > div { height: 100%; background: #f28c28; width: 0%; transition: width .3s ease; }
+  .qbox { background: #1a1d24; border: 1px solid #2a2e38; border-radius: 16px; padding: 24px 20px; text-align: left; }
+  .qbox h2 { font-size: 1.2rem; line-height: 1.45; margin-bottom: 18px; }
+  .opt { display: block; width: 100%; text-align: left; background: #23262f; color: #f2f2f2; border: 2px solid #2a2e38; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; font-size: 1rem; cursor: pointer; }
+  .opt:hover:not(:disabled) { border-color: #f28c28; }
+  .opt:disabled { cursor: default; opacity: .85; }
+  .opt.correct { background: #1e4620; border-color: #4caf50; }
+  .opt.wrong { background: #4a1d1d; border-color: #e53935; }
+  #feedback { margin-top: 14px; font-weight: 700; min-height: 1.4em; }
+  button.big { margin-top: 18px; background: #f28c28; color: #111; font-weight: 700; border: none; padding: 12px 28px; border-radius: 999px; font-size: 1rem; cursor: pointer; }
+  button.big:hover { filter: brightness(1.1); }
+  .result { font-size: 1.15rem; line-height: 1.6; }
+  .result .big-score { font-size: 3rem; font-weight: 800; color: #f28c28; display: block; margin: 10px 0; }
+  footer { text-align: center; color: #6b7280; padding: 28px 0 8px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Voltar</a>
+  <h1>💡 Quiz de Tecnologia</h1>
+  <p class="sub">10 perguntas sobre computadores, internet e hardware.</p>
+  <span class="pill">Pergunta <b id="qnum">1</b>/10 &nbsp;•&nbsp; Acertos: <b id="score">0</b></span>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="qbox" id="qbox"></div>
+  <div id="feedback"></div>
+  <button class="big" id="next" style="display:none">Próxima ➜</button>
+  <button class="big" id="restart" style="display:none">🔄 Jogar de novo</button>
+  <footer>Scartech Games</footer>
+</div>
+<script>
+(function () {
+  var QUESTIONS = [
+    { q: 'O que significa a sigla CPU?', opts: ['Unidade Central de Processamento', 'Computador Pessoal Único', 'Central de Programas Utilitários', 'Controle de Processos Unificados'], a: 0 },
+    { q: 'Qual destes é um dispositivo de armazenamento?', opts: ['Monitor', 'Teclado', 'SSD', 'Mouse'], a: 2 },
+    { q: 'O que significa a sigla RAM?', opts: ['Rede de Acesso à Memória', 'Memória de Acesso Aleatório', 'Registro Automático de Máquina', 'Repositório de Arquivos Múltiplos'], a: 1 },
+    { q: 'Qual é a função do sistema operacional?', opts: ['Resfriar o processador', 'Gerenciar o hardware e os programas do computador', 'Aumentar a velocidade da internet', 'Imprimir documentos'], a: 1 },
+    { q: 'O que é um navegador (browser)?', opts: ['Um antivírus', 'Um programa para acessar sites na internet', 'Um tipo de cabo de rede', 'Um aplicativo de edição de fotos'], a: 1 },
+    { q: 'Qual destes é um exemplo de software?', opts: ['Placa-mãe', 'Processador', 'Windows', 'Memória RAM'], a: 2 },
+    { q: 'O que faz a placa de vídeo (GPU)?', opts: ['Armazena arquivos', 'Processa imagens e vídeos', 'Conecta à internet Wi-Fi', 'Lê códigos de barras'], a: 1 },
+    { q: 'Qual é a unidade básica de medida de dados?', opts: ['Byte', 'Hertz', 'Volt', 'Pixel'], a: 0 },
+    { q: 'O que é phishing?', opts: ['Um tipo de vírus de computador', 'Uma técnica de golpe que tenta roubar dados se passando por algo confiável', 'Um programa de limpeza de disco', 'Um formato de imagem'], a: 1 },
+    { q: 'Quantos megabytes (MB) há em 1 gigabyte (GB)?', opts: ['100 MB', '512 MB', '1000 MB', '10 MB'], a: 2 }
+  ];
+  var qbox = document.getElementById('qbox');
+  var qnumEl = document.getElementById('qnum');
+  var scoreEl = document.getElementById('score');
+  var barEl = document.getElementById('bar');
+  var feedbackEl = document.getElementById('feedback');
+  var nextBtn = document.getElementById('next');
+  var restartBtn = document.getElementById('restart');
+  var idx = 0, score = 0, answered = false;
+
+  function show() {
+    answered = false;
+    feedbackEl.textContent = '';
+    nextBtn.style.display = 'none';
+    var item = QUESTIONS[idx];
+    qnumEl.textContent = idx + 1;
+    barEl.style.width = (idx / QUESTIONS.length * 100) + '%';
+    var html = '<h2>' + item.q + '</h2>';
+    item.opts.forEach(function (opt, i) {
+      html += '<button class="opt" type="button" data-i="' + i + '">' + opt + '</button>';
+    });
+    qbox.innerHTML = html;
+    qbox.querySelectorAll('.opt').forEach(function (btn) {
+      btn.addEventListener('click', function () { answer(parseInt(btn.dataset.i, 10)); });
+    });
+  }
+
+  function answer(i) {
+    if (answered) return;
+    answered = true;
+    var item = QUESTIONS[idx];
+    qbox.querySelectorAll('.opt').forEach(function (btn) {
+      var bi = parseInt(btn.dataset.i, 10);
+      btn.disabled = true;
+      if (bi === item.a) btn.classList.add('correct');
+      if (bi === i && i !== item.a) btn.classList.add('wrong');
+    });
+    if (i === item.a) {
+      score++;
+      scoreEl.textContent = score;
+      feedbackEl.textContent = '✅ Correto!';
+      feedbackEl.style.color = '#4caf50';
+    } else {
+      feedbackEl.textContent = '❌ Errado! A resposta certa era: ' + item.opts[item.a];
+      feedbackEl.style.color = '#e53935';
+    }
+    if (idx === QUESTIONS.length - 1) {
+      nextBtn.textContent = 'Ver resultado 🏆';
+    } else {
+      nextBtn.textContent = 'Próxima ➜';
+    }
+    nextBtn.style.display = 'inline-block';
+  }
+
+  function finish() {
+    barEl.style.width = '100%';
+    var msg;
+    if (score === 10) msg = 'Perfeito! Você é um verdadeiro expert em tecnologia! 🏆';
+    else if (score >= 7) msg = 'Muito bom! Você entende bastante de tecnologia! 👏';
+    else if (score >= 5) msg = 'Nada mal! Dá para melhorar com mais prática. 💪';
+    else msg = 'Continue tentando — a prática leva à perfeição! 📚';
+    qbox.innerHTML = '<div class="result">Você acertou<span class="big-score">' + score + ' / 10</span>' + msg + '</div>';
+    feedbackEl.textContent = '';
+    nextBtn.style.display = 'none';
+    restartBtn.style.display = 'inline-block';
+  }
+
+  nextBtn.addEventListener('click', function () {
+    if (idx === QUESTIONS.length - 1) { finish(); return; }
+    idx++;
+    show();
+  });
+
+  restartBtn.addEventListener('click', function () {
+    idx = 0; score = 0;
+    scoreEl.textContent = '0';
+    restartBtn.style.display = 'none';
+    nextBtn.textContent = 'Próxima ➜';
+    show();
+  });
+
+  show();
+})();
+</script>
+</body>
+</html>

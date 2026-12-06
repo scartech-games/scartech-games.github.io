@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo da Memória — Scartech Games</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1115; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; min-height: 100vh; padding: 20px; }
+  .wrap { max-width: 560px; margin: 0 auto; text-align: center; }
+  .back { display: inline-block; color: #f28c28; text-decoration: none; font-weight: 700; margin-bottom: 16px; }
+  h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  p.sub { color: #9aa0a6; margin-bottom: 16px; }
+  .stats { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .pill { background: #1a1d24; border: 1px solid #2a2e38; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+  .pill b { color: #f28c28; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .card { aspect-ratio: 1; background: #1a1d24; border: 2px solid #2a2e38; border-radius: 12px; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform .15s ease, background .15s ease; }
+  .card:hover { border-color: #f28c28; }
+  .card.flipped { background: #f28c28; border-color: #f28c28; transform: scale(1.03); }
+  .card.matched { background: #1e4620; border-color: #4caf50; cursor: default; }
+  button { margin-top: 20px; background: #f28c28; color: #111; font-weight: 700; border: none; padding: 12px 28px; border-radius: 999px; font-size: 1rem; cursor: pointer; }
+  button:hover { filter: brightness(1.1); }
+  #msg { margin-top: 14px; font-size: 1.1rem; font-weight: 700; color: #4caf50; min-height: 1.4em; }
+  footer { text-align: center; color: #6b7280; padding: 28px 0 8px; font-size: .9rem; }
+  @media (max-width: 420px) { .card { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Voltar</a>
+  <h1>🧠 Jogo da Memória</h1>
+  <p class="sub">Encontre todos os pares de tecnologia!</p>
+  <div class="stats">
+    <span class="pill">Jogadas: <b id="moves">0</b></span>
+    <span class="pill">Tempo: <b id="time">0:00</b></span>
+    <span class="pill">Pares: <b id="pairs">0/8</b></span>
+  </div>
+  <div class="board" id="board"></div>
+  <div id="msg"></div>
+  <button id="restart">🔄 Recomeçar</button>
+  <footer>Scartech Games</footer>
+</div>
+<script>
+(function () {
+  var ICONS = ['💻','🖥️','⌨️','🖱️','💾','🔌','📱','🖨️'];
+  var board = document.getElementById('board');
+  var movesEl = document.getElementById('moves');
+  var timeEl = document.getElementById('time');
+  var pairsEl = document.getElementById('pairs');
+  var msgEl = document.getElementById('msg');
+  var cards = [], first = null, lock = false, moves = 0, matched = 0, seconds = 0, timer = null, started = false;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function fmt(s) {
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function startTimer() {
+    if (started) return;
+    started = true;
+    timer = setInterval(function () { seconds++; timeEl.textContent = fmt(seconds); }, 1000);
+  }
+
+  function build() {
+    var deck = shuffle(ICONS.concat(ICONS));
+    board.innerHTML = '';
+    cards = []; first = null; lock = false; moves = 0; matched = 0; seconds = 0; started = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    movesEl.textContent = '0';
+    timeEl.textContent = '0:00';
+    pairsEl.textContent = '0/8';
+    msgEl.textContent = '';
+    deck.forEach(function (icon) {
+      var el = document.createElement('div');
+      el.className = 'card';
+      el.dataset.icon = icon;
+      el.textContent = '❓';
+      el.addEventListener('click', function () { flip(el); });
+      board.appendChild(el);
+      cards.push(el);
+    });
+  }
+
+  function flip(el) {
+    if (lock || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+    startTimer();
+    el.classList.add('flipped');
+    el.textContent = el.dataset.icon;
+    if (!first) { first = el; return; }
+    moves++;
+    movesEl.textContent = moves;
+    if (first.dataset.icon === el.dataset.icon) {
+      first.classList.add('matched');
+      el.classList.add('matched');
+      first = null;
+      matched++;
+      pairsEl.textContent = matched + '/8';
+      if (matched === 8) {
+        clearInterval(timer);
+        msgEl.textContent = '🎉 Parabéns! Você completou em ' + moves + ' jogadas e ' + fmt(seconds) + '!';
+      }
+    } else {
+      lock = true;
+      var a = first, b = el;
+      first = null;
+      setTimeout(function () {
+        a.classList.remove('flipped'); a.textContent = '❓';
+        b.classList.remove('flipped'); b.textContent = '❓';
+        lock = false;
+      }, 800);
+    }
+  }
+
+  document.getElementById('restart').addEventListener('click', build);
+  build();
+})();
+</script>
+</body>
+</html>
